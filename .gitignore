@@ -1,10 +1,13 @@
 # Code only: everything is ignored except the files listed below.
-# Show data, backups, journals, logs and mailbox traffic stay local.
+# Show data, backups, journals, logs and mailbox traffic stay local, as does
+# .mcp.json, which the installer writes with each machine's own paths.
 /*
 !/.gitignore
 !/README.md
 !/SETUP.md
-!/.mcp.json
+!/install.ps1
+!/install.cmd
+!/install.sh
 !/.claude/
 /.claude/*
 !/.claude/launch.json

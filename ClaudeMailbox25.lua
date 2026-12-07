@@ -28,7 +28,12 @@
 --   selftest.json          what this Lua environment can do, written at start
 --   owner                  token of the live poller; a poller that loses it exits
 
-local ROOT = os.getenv("HOME") .. "/MALightingTechnology/gma3_library/datapools/plugins/claude_mailbox/v25"
+-- The MA library lives in %ProgramData% on Windows and in the home folder on macOS.
+-- PROGRAMDATA is only set on Windows. Lua file calls accept forward slashes there too.
+local PROGRAMDATA = os.getenv("PROGRAMDATA")
+local MA_HOME = PROGRAMDATA and (PROGRAMDATA:gsub("\\", "/") .. "/MALightingTechnology")
+  or (os.getenv("HOME") .. "/MALightingTechnology")
+local ROOT = MA_HOME .. "/gma3_library/datapools/plugins/claude_mailbox/v25"
 local REQUESTS = ROOT .. "/requests"
 local RESPONSES = ROOT .. "/responses"
 local ARCHIVE = ROOT .. "/archive"
@@ -60,6 +65,9 @@ local function write_file(path, data)
   if not f then return nil, err end
   f:write(data)
   f:close()
+  if os.rename(temp, path) then return true end
+  -- Windows will not rename onto an existing file: remove it and try again.
+  os.remove(path)
   return os.rename(temp, path)
 end
 
