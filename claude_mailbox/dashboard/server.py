@@ -463,6 +463,15 @@ def data_files():
     return out
 
 
+def lua54_shows():
+    """Shows folder of the newest installed 2.3 or 2.4, which share the ClaudeMailbox mailbox."""
+    def version(path):
+        return tuple(int(p) if p.isdigit() else 0 for p in path.name.removeprefix("gma3_").split("."))
+    found = [p for p in MA_HOME.glob("gma3_2.[34]*") if (p / "shared/shows").is_dir()]
+    newest = max(found, key=version, default=MA_HOME / "gma3_2.3.2")
+    return newest / "shared/shows"
+
+
 class App:
     def __init__(self, console):
         self.store = Store()
@@ -471,8 +480,8 @@ class App:
         self.bridges = {
             "v25": Bridge("v25", "onPC 2.5", BASE / "v25", "ClaudeMailbox25",
                           MA_HOME / "gma3_2.5.1/shared/shows", self.store),
-            "v23": Bridge("v23", "onPC 2.3", BASE, "ClaudeMailbox",
-                          MA_HOME / "gma3_2.3.2/shared/shows", self.store),
+            "v23": Bridge("v23", "onPC 2.3/2.4", BASE, "ClaudeMailbox",
+                          lua54_shows(), self.store),
         }
 
     def start(self):

@@ -9,7 +9,7 @@
 Prints the response JSON. Exit code 0 if the request ran cleanly, 1 if it failed
 or was refused, 2 if no response arrived.
 
-Talks to the 2.3 plugin by default. Set MA3_MAILBOX=v25 for the 2.5 plugin.
+Talks to the 2.3/2.4 plugin by default. Set MA3_MAILBOX=v25 for the 2.5 plugin.
 """
 import argparse
 import json
@@ -113,9 +113,9 @@ def main():
     if args.code is not None:
         code = args.code
     elif args.file == "-":
-        code = sys.stdin.read()
+        code = sys.stdin.buffer.read().decode("utf-8-sig")
     elif args.file:
-        code = Path(args.file).read_text(encoding="utf-8")
+        code = Path(args.file).read_text(encoding="utf-8-sig")
     else:
         parser.error("run needs a file, - or -e")
     return run(code, args.timeout)

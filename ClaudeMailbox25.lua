@@ -1,6 +1,6 @@
 -- ClaudeMailbox25: run Lua snippets dropped into a local folder, write back the result.
 --
--- The grandMA3 2.5 build (Lua 5.5). ClaudeMailbox.lua remains the 2.3 build (Lua 5.4).
+-- The grandMA3 2.5 build (Lua 5.5). ClaudeMailbox.lua remains the 2.3/2.4 build (Lua 5.4).
 -- Every MA version shares this plugins folder and two can run at once, so each build
 -- has its own mailbox folder. With a shared one, starting either would stop the other,
 -- and a snippet could run in the wrong show.
@@ -28,7 +28,12 @@
 --   selftest.json          what this Lua environment can do, written at start
 --   owner                  token of the live poller; a poller that loses it exits
 
-local ROOT = os.getenv("HOME") .. "/MALightingTechnology/gma3_library/datapools/plugins/claude_mailbox/v25"
+-- The MA library lives in %ProgramData% on Windows and in the home folder on macOS.
+-- PROGRAMDATA is only set on Windows. Lua file calls accept forward slashes there too.
+local PROGRAMDATA = os.getenv("PROGRAMDATA")
+local MA_HOME = PROGRAMDATA and (PROGRAMDATA:gsub("\\", "/") .. "/MALightingTechnology")
+  or (os.getenv("HOME") .. "/MALightingTechnology")
+local ROOT = MA_HOME .. "/gma3_library/datapools/plugins/claude_mailbox/v25"
 local REQUESTS = ROOT .. "/requests"
 local RESPONSES = ROOT .. "/responses"
 local ARCHIVE = ROOT .. "/archive"
@@ -60,6 +65,9 @@ local function write_file(path, data)
   if not f then return nil, err end
   f:write(data)
   f:close()
+  if os.rename(temp, path) then return true end
+  -- Windows will not rename onto an existing file: remove it and try again.
+  os.remove(path)
   return os.rename(temp, path)
 end
 

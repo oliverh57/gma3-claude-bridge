@@ -236,6 +236,9 @@ def handle(message):
 
 
 def main():
+    # Windows defaults stdio to the ANSI code page; MCP is UTF-8.
+    sys.stdin.reconfigure(encoding="utf-8-sig")
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     for line in sys.stdin:
         message = json.loads(line)
         if "id" not in message:
